@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>お金の緊急ナビ｜フカミポプリ</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;background:#f7f4ec;color:#263238;font-size:19px;line-height:1.7}
+  header{background:#33526b;color:#fff;padding:20px 16px;text-align:center}
+  header h1{margin:0;font-size:26px}
+  header p{margin:6px 0 0;font-size:16px;opacity:.92}
+  main{max-width:640px;margin:0 auto;padding:16px}
+  .lead{font-size:21px;font-weight:bold;text-align:center;margin:14px 0 18px}
+  .scene{display:block;width:100%;text-align:left;background:#fff;border:2px solid #33526b;border-radius:14px;padding:18px 16px;margin:0 0 12px;font-size:20px;font-weight:bold;color:#263238;cursor:pointer}
+  .scene small{display:block;font-size:15px;font-weight:normal;color:#546e7a;margin-top:4px}
+  .scene:active{background:#e3edf5}
+  .card{background:#fff;border-radius:14px;padding:18px 16px;margin:0 0 14px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  .card h2{font-size:22px;margin:0 0 10px;color:#33526b}
+  .step{margin:0 0 14px;padding-left:8px}
+  .step b{color:#b3541e}
+  .tel{display:block;text-align:center;background:#b3541e;color:#fff;text-decoration:none;font-size:20px;font-weight:bold;border-radius:12px;padding:14px;margin:10px 0}
+  .art{display:block;background:#eef3f7;border-radius:10px;padding:12px 14px;margin:8px 0;color:#33526b;text-decoration:none;font-size:17px}
+  .back{display:block;width:100%;background:#33526b;color:#fff;border:none;border-radius:12px;padding:16px;font-size:19px;font-weight:bold;cursor:pointer;margin:6px 0 20px}
+  .note{font-size:15px;color:#546e7a}
+  .hidden{display:none}
+  footer{text-align:center;font-size:14px;color:#78909c;padding:10px 16px 30px}
+</style>
+</head>
+<body>
+<header>
+  <h1>お金の緊急ナビ</h1>
+  <p>本当に困ったときに、まず何をすればいいか</p>
+</header>
+<main>
+  <div id="home">
+    <p class="lead">いま、何に困っていますか</p>
+    <div id="scenes"></div>
+    <p class="note">このページは、フカミポプリの記事をもとにした案内です。制度の詳しい条件は、リンク先の記事と相談窓口でご確認ください。入力した情報が外に送られることはありません。</p>
+  </div>
+  <div id="detail" class="hidden"></div>
+</main>
+<footer>フカミポプリ｜高齢者が安心して生きるための情報</footer>
+<script>
+const SCENES=[
+ {id:"rent",title:"家賃が払えない・追い出されそう",sub:"住む場所を失いそうなとき",
+  steps:[
+   ["まず相談する","お住まいの自治体の「生活困窮者自立支援」の相談窓口へ。家賃の支援（住居確保給付金）の対象になるか、その場で確認できます。"],
+   ["大家さん・管理会社へ連絡する","払えないことを黙っているより、早めに事情を伝えて支払いの相談をする方が、退去を避けやすくなります。"],
+   ["生活そのものが成り立たない場合","生活保護は、年金をもらっていても受けられる場合があります。相談だけでもできます。"]],
+  tels:[["よりそいホットラインに電話（0120-279-338）","tel:0120279338"]],
+  arts:[[46,"生活困窮者自立支援制度と住居確保給付金","https://note.com/fukamipopuri/n/n39d1f0dfc8ce"],
+        [49,"年金をもらいながら生活保護は受けられる？","https://note.com/fukamipopuri/n/nab2866a0e7fe"],
+        [27,"生活保護への誤解を解く","https://note.com/fukamipopuri/n/n8ffb0f20f5df"]]},
+ {id:"medical",title:"医療費が払えない・入院費が心配",sub:"病院のお金で困っているとき",
+  steps:[
+   ["自己負担には月の上限があります","医療費の自己負担には上限があり、超えた分は高額療養費として戻る仕組みです。まず上限がいくらか確認してください。"],
+   ["病院の相談窓口へ","支払いが難しいときは、病院の医療相談窓口（ソーシャルワーカー）に相談できます。分割払いや制度の案内を受けられます。"],
+   ["家族の医療費と合算できる場合も","世帯で合算すると上限が下がる場合があります。"]],
+  tels:[],
+  arts:[[13,"医療費の自己負担には上限があります（高額療養費）","https://note.com/fukamipopuri/n/n2d7fd0e55588"],
+        [119,"高額療養費の世帯合算と外来特例","https://note.com/fukamipopuri/n/nf8c4ed0872d4"],
+        [15,"介護費の自己負担にも「月の上限」があります","https://note.com/fukamipopuri/n/n2ae7e0eed309"]]},
+ {id:"living",title:"食費や光熱費が足りない",sub:"毎日の暮らしのお金が足りないとき",
+  steps:[
+   ["緊急の貸付があります","社会福祉協議会の緊急小口資金など、生活費の貸付制度があります。"],
+   ["公共料金は減免・割引の対象になることがあります","NHK受信料の免除、電気・ガス・水道の支援、電話の福祉割引など、申請で軽くなる負担があります。"],
+   ["生活の土台から相談する","生活困窮者自立支援の窓口では、お金のこと全体を一緒に整理してくれます。"]],
+  tels:[["よりそいホットラインに電話（0120-279-338）","tel:0120279338"]],
+  arts:[[50,"緊急小口資金と保険料の免除・減免","https://note.com/fukamipopuri/n/n2e95afb189f4"],
+        [86,"公共料金・NHK受信料の減免と福祉割引","https://note.com/fukamipopuri/n/n9b15df4ddc51"],
+        [101,"生活福祉資金貸付制度の全体像","https://note.com/fukamipopuri/n/nd54286c4bdfb"]]},
+ {id:"debt",title:"借金の返済や取り立てがつらい",sub:"返済に追われているとき",
+  steps:[
+   ["一人で抱えず、まず相談する","借金は、任意整理などの債務整理で返済の見直しができる場合があります。相談窓口は記事で紹介しています。"],
+   ["新たな借入で返すのは危険です","返済のための借入は、負担を大きくするだけになることがほとんどです。"],
+   ["取り立てが厳しいとき","法テラスなど、公的な相談先があります。"]],
+  tels:[["法テラス・サポートダイヤル（0570-078374）","tel:0570078374"]],
+  arts:[[94,"老後に残った借金・リボ払いとの向き合い方","https://note.com/fukamipopuri/n/n0acd0ec1902d"]]},
+ {id:"pension",title:"年金が止まった・振り込まれていない",sub:"年金の振込で困っているとき",
+  steps:[
+   ["振込日を確認する","年金は偶数月の15日に、前の2か月分が振り込まれます。まず振込日と金額を確認してください。"],
+   ["思ったより少ない場合","税金や保険料が引かれていることがあります。内訳を確認してください。"],
+   ["年金事務所へ相談する","止まっている理由が分からないときは、年金事務所に問い合わせてください。"]],
+  tels:[["ねんきんダイヤル（0570-05-1165）","tel:0570051165"]],
+  arts:[[91,"年金の振込日と振込口座の変更手続き","https://note.com/fukamipopuri/n/na30e79a94303"],
+        [4,"年金が思ったより少ないのはなぜ？","https://note.com/fukamipopuri/n/n42cbd7f0cc8e"]]},
+ {id:"fraud",title:"詐欺に遭ったかもしれない",sub:"怪しい電話・メール・振込のあと",
+  steps:[
+   ["まず警察に相談する","少しでも怪しいと思ったら、警察相談専用電話 #9110 へ。振り込んでしまった場合も、早く相談するほど止められる可能性があります。"],
+   ["銀行にもすぐ連絡する","振込先の口座を凍結できれば、被害金が戻る場合があります。"],
+   ["家族にも知らせる","一人で抱えず、家族に伝えてください。次の被害を防ぐことにもつながります。"]],
+  tels:[["警察相談専用電話 #9110 に電話","tel:%239110"]],
+  arts:[[36,"特殊詐欺から資産を守る","https://note.com/fukamipopuri/n/nfc6a0bc2da09"],
+        [177,"振り込め詐欺の被害金が戻ることがある","https://note.com/fukamipopuri/n/nb7dcb08740a8"],
+        [117,"SNS型投資詐欺・ロマンス詐欺","https://note.com/fukamipopuri/n/n08d4be3e82b5"]]},
+ {id:"bereaved",title:"家族が亡くなって、お金のことが分からない",sub:"配偶者や家族を亡くしたとき",
+  steps:[
+   ["遺族年金は請求が必要です","自動では支給されません。どこへ・何を・いつまでに提出するかを確認してください。"],
+   ["亡くなった方の年金の一部も受け取れる場合があります","未支給年金は、請求できる人と期限（5年）があります。"],
+   ["葬儀費用の支援もあります","葬祭扶助など、公的な支援の選択肢があります。"]],
+  tels:[["ねんきんダイヤル（0570-05-1165）","tel:0570051165"]],
+  arts:[[10,"遺族年金の請求手続き","https://note.com/fukamipopuri/n/nf18a95204ca6"],
+        [90,"未支給年金の請求","https://note.com/fukamipopuri/n/n0e598ddf63ae"],
+        [97,"葬儀費用の公的支援（葬祭扶助）","https://note.com/fukamipopuri/n/nf35affae30a4"]]}
+];
+const scenesEl=document.getElementById('scenes');
+SCENES.forEach(s=>{
+  const b=document.createElement('button');b.className='scene';
+  b.innerHTML=s.title+'<small>'+s.sub+'</small>';
+  b.onclick=()=>show(s);scenesEl.appendChild(b);
+});
+function show(s){
+  document.getElementById('home').classList.add('hidden');
+  const d=document.getElementById('detail');d.classList.remove('hidden');
+  let h='<div class="card"><h2>'+s.title+'</h2>';
+  s.steps.forEach((st,i)=>{h+='<p class="step"><b>'+(i+1)+'．'+st[0]+'</b><br>'+st[1]+'</p>';});
+  s.tels.forEach(t=>{h+='<a class="tel" href="'+t[1]+'">'+t[0]+'</a>';});
+  h+='<p class="note">詳しい説明は、フカミポプリの記事で読めます。</p>';
+  s.arts.forEach(a=>{h+='<a class="art" href="'+a[2]+'">第'+a[0]+'記事　'+a[1]+'</a>';});
+  h+='</div><button class="back" onclick="back()">← 困りごとの一覧に戻る</button>';
+  d.innerHTML=h;window.scrollTo(0,0);
+}
+function back(){
+  document.getElementById('detail').classList.add('hidden');
+  document.getElementById('home').classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
