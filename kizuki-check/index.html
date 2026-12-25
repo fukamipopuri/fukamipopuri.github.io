@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>お金の気づきチェック｜フカミポプリ</title>
+<style>
+body{font-family:sans-serif;background:#fff8ee;color:#333;margin:0;padding:16px;line-height:1.7}
+main{max-width:640px;margin:auto}
+h1{font-size:28px;line-height:1.4}
+.q{font-size:22px;font-weight:bold;margin:24px 0 16px}
+button{display:block;width:100%;font-size:20px;padding:18px;margin:12px 0;border:2px solid #c98a2d;border-radius:14px;background:#fff;color:#333}
+button:active{background:#ffe9c4}
+.progress{color:#777;font-size:16px}
+.card{background:#fff;border:2px solid #e5c98f;border-radius:14px;padding:16px;margin:16px 0}
+.card h2{font-size:22px;margin:0 0 8px}
+a{color:#9a5b00;font-weight:bold}
+.note{font-size:16px;color:#555}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+// [質問, 分類, 逆転(はい=安心)か]
+const Q=[
+["役所や年金機構からの封筒を、開けずに置いていることがありますか","morai",0],
+["年金以外に使える支援や減免があるかどうか、調べたことはありますか","morai",1],
+["医療費や介護の費用がかかったとき、払い戻しや上限の仕組みを知っていますか","morai",1],
+["毎月の収入より支出の方が多く、貯金を取り崩していますか","kakei",0],
+["何にいくら使っているか、だいたい把握していますか","kakei",1],
+["使っていない契約や、内容の分からない引き落としがありますか","kakei",0],
+["クレジットカードやローンの返済が、生活を圧迫していますか","shakkin",0,"借り入れはない"],
+["返済のために、別の借り入れをしたことがありますか","shakkin",0,"借り入れはない"],
+["知らない番号からの電話や、「還付金」「未払い」という連絡に慌てたことがありますか","sagi",0],
+["お金の話をする電話や訪問を、家族に相談せずに決めてしまうことがありますか","sagi",0,"相談できる家族がいない"],
+["自分が認知症になったとき、口座のお金が使えなくなる場合があることを知っていますか","kazoku",1],
+["子どもや家族に、口座・保険・大切な書類の場所を伝えていますか","kazoku",1,"伝える家族がいない"],
+["配偶者が亡くなったあとの年金や生活費がどうなるか、知っていますか","kazoku",1,"配偶者はいない"],
+["医療費や介護の費用が増えたとき、家計がどこまで耐えられるか考えたことがありますか","iryo",1],
+["通院や介護の費用が高いと感じて、受診やサービスを控えたことがありますか","iryo",0,"通院も介護も受けていない"],
+["家賃や住宅ローン、家の修理費が、将来の不安になっていますか","sumai",0],
+["実家や持ち家を、将来どうするか決まっていますか","sumai",1,"実家も持ち家もない"],
+["働けなくなったときの収入の減り方を、考えたことがありますか","hataraku",1,"働いていない"],
+["年金だけでは足りないと感じても、どこへ相談すればいいか分かりませんか","sodan",0],
+["お金の心配を、誰にも相談できずに一人で抱えていますか","sodan",0]
+];
+const R={
+morai:{t:"もらい忘れ・払い過ぎ",d:"封筒を開けていない、支援や減免を調べていない場合、受けられるお金を受け取らず、払わなくてよいお金を払い続けていることがあります。確認するだけで家計が楽になる場合があります。",a:"https://note.com/fukamipopuri/n/n58ae8957d580",at:"年金だけでは足りないときの支援の地図（第26記事）"},
+kakei:{t:"家計の取り崩し",d:"収入より支出が多く貯金を取り崩している状態は、放っておくと数年で底が見えます。使っていない契約や分からない引き落としを止めるだけでも、流れは変わります。",a:"https://note.com/fukamipopuri/n/ne4f7f9667c44",at:"お金に振り回されない老後（特集9）"},
+shakkin:{t:"借金・返済の圧迫",d:"返済が生活を圧迫している、返済のために借りている状態は、一人で抱えるほど悪化します。整理の方法や相談先を知ることが、最初の一歩です。",a:"https://fukamipopuri.github.io/emergency-navi/",at:"お金の緊急ナビ（借金の場面）"},
+sagi:{t:"詐欺・勧誘への備え",d:"慌てさせる連絡や、相談せずに決めてしまう場面は、詐欺や不要な契約の入口です。家族と相談する決まりを先に作ることが守りになります。",a:"https://fukamipopuri.github.io/",at:"フカミポプリ記事検索で「詐欺」と探す"},
+kazoku:{t:"家族への伝え残しと資産凍結",d:"認知症になると口座のお金が使えなくなる場合があります。書類の場所や、配偶者が亡くなったあとの生活費を家族と共有しておくことが、困ったときの支えになります。",a:"https://note.com/fukamipopuri/n/n808194a6d9fd",at:"認知症とお金の備え（第34記事）"},
+iryo:{t:"医療・介護の費用",d:"費用を理由に受診やサービスを控えると、体調が悪化してかえって費用が増えることがあります。上限や払い戻しの仕組みを確認してください。",a:"https://note.com/fukamipopuri/n/n5f1b05cb31c3",at:"最期まで自分の家で暮らす（特集1）"},
+sumai:{t:"住まいの費用と実家・持ち家",d:"家賃・ローン・修理費や、実家・持ち家の将来が決まっていないことは、大きなお金の不安の元です。元気なうちに決め方を知っておくと楽になります。",a:"https://note.com/fukamipopuri/n/nec6d5c3f1e6d",at:"実家を守るか、手放すか（特集7）"},
+hataraku:{t:"働けなくなったときの収入",d:"収入が減る場面を考えていないと、その時になって慌てます。年金と働き方の組み合わせを先に知っておくことが支えになります。",a:"https://note.com/fukamipopuri/n/n8823780749d4",at:"70歳から働く（特集4）"},
+sodan:{t:"相談先が分からない・一人で抱えている",d:"お金の心配を一人で抱えている状態そのものが、一番の負担です。相談先はあります。まず場面から探してみてください。",a:"https://fukamipopuri.github.io/emergency-navi/",at:"お金の緊急ナビ"}
+};
+let i=0,score={};
+const app=document.getElementById('app');
+function start(){
+ app.innerHTML=`<h1>お金の気づきチェック</h1>
+ <p>お金の困りごとは、気づいていない間は対処できません。生活の場面についての質問に答えると、放っておくと困るかもしれないお金の問題が浮かび上がります。</p>
+ <p class="note">答えはこのスマホの中だけで使われ、外に送られません。名前や住所、金額は聞きません。</p>
+ <button onclick="ask()">はじめる（全${Q.length}問）</button>`;
+}
+function ask(){
+ if(i>=Q.length)return result();
+ app.innerHTML=`<p class="progress">${i+1} / ${Q.length}</p><p class="q">${Q[i][0]}</p>
+ <button onclick="ans(2)">はい</button>
+ <button onclick="ans(1)">どちらとも言えない</button>
+ <button onclick="ans(0)">いいえ</button>
+ ${Q[i][3]?`<button onclick="ans(-1)">${Q[i][3]}</button>`:''}`;
+}
+function ans(v){
+ const k=Q[i][1],rev=Q[i][2];
+ if(v>=0)score[k]=(score[k]||0)+(rev?2-v:v);
+ i++;ask();
+}
+function result(){
+ const items=Object.entries(score).filter(([k,v])=>v>=2).sort((a,b)=>b[1]-a[1]);
+ let h=`<h1>お金の気づきチェック　診断結果</h1>`;
+ if(!items.length){
+  h+=`<div class="card"><h2>総合診断：大きな心配は見つかりませんでした</h2><p>お金について、放っておくと困るかもしれない問題は見当たりませんでした。今の備えを続けてください。</p></div>`;
+ }else{
+  const names=items.slice(0,3).map(([k])=>R[k].t);
+  h+=`<div class="card"><h2>総合診断</h2>
+  <p>あなたは今、<b>「${names.join('」「')}」</b>という問題を抱えている可能性があります。</p>
+  <p>これらは、まだ大きな困りごととして表に出ていないかもしれません。しかし、気づかないまま放っておくと、必要なお金を受け取れなかったり、支出が積み重なったり、家族が困ったりする形で表に出てきます。逆に言えば、今気づけたことが一番の備えです。</p>
+  <p>まず取り組む順番は、${names.map((n,i)=>`${i+1}番目が「${n}」`).join('、')}です。一度に全部やる必要はありません。一つずつ確認していきましょう。</p></div>`;
+  h+=`<h2 style="font-size:24px">問題ごとの説明と、参考になる記事</h2>`;
+  items.slice(0,4).forEach(([k,v],n)=>{
+   const r=R[k];
+   h+=`<div class="card"><h2>${n+1}. ${r.t}</h2><p>${r.d}</p><p>参考記事：<a href="${r.a}">${r.at}</a></p></div>`;
+  });
+ }
+ h+=`<div class="card"><h2>いま困っている方へ</h2><p>場面から相談先を探せる「お金の緊急ナビ」もご覧ください。</p><p><a href="https://fukamipopuri.github.io/emergency-navi/">お金の緊急ナビ</a></p></div>
+ <button onclick="i=0;score={};start()">最初からやり直す</button>
+ <p class="note">このチェックは目安です。個別の事情はお住まいの自治体や専門家へご相談ください。</p>`;
+ app.innerHTML=h;
+}
+start();
+</script>
+</body>
+</html>
